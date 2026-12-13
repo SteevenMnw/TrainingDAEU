@@ -3,7 +3,8 @@ import { subjects, mockExams, annales, examInfo } from "../content/index.js";
 import { md, mdi, esc, h, toast, icons, fmtDuration, fmtClock } from "./render.js";
 import { store, today } from "./store.js";
 import { initZoom, initSketch } from "./tools.js";
-import { createChat, askClaude, tutorStatus, setApiKey, testApiKey } from "./chat.js";
+import { withFigures } from "./figures.js";
+import { createChat, askClaude, tutorStatus, setApiKey, testApiKey, MODELS, setModel } from "./chat.js";
 
 const main = document.getElementById("main");
 const nav = document.getElementById("nav");
@@ -16,6 +17,7 @@ const findChapter = (sid, cid) => subjectById[sid]?.chapters.find((c) => c.id ==
 const DAY = 86_400_000;
 
 let cleanup = null; // fonction appelée en quittant un écran (minuteurs, etc.)
+let tutorThread = { key: "global", title: "" }; // la conversation du tuteur propre à la leçon ouverte
 let tutorContext = ""; // ce que l'élève a sous les yeux, transmis au tuteur
 let drawerChat = null;
 
@@ -117,6 +119,7 @@ function route() {
   cleanup?.();
   cleanup = null;
   tutorContext = "";
+  tutorThread = { key: "global", title: "" };
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
   const [first = "", a, b, c] = parts;
   renderNav(first);
@@ -300,6 +303,7 @@ function viewChapter(sid, cid, tab = "cours") {
   const next = s.chapters[idx + 1];
   const counts = { quiz: ch.quiz?.length, cartes: ch.flashcards?.length, exercices: ch.exercises?.length, sources: ch.sources?.length };
   tutorContext = chapterContext(s, ch);
+  tutorThread = { key: `${s.id}/${ch.id}`, title: ch.title };
 
   main.innerHTML = `<div class="page page-narrow" style="--c:${s.color}">
     <a class="back" href="#/matiere/${s.id}">${icons.back} ${esc(s.name)}</a>
@@ -367,7 +371,7 @@ function viewChapter(sid, cid, tab = "cours") {
     const state = store.chapter(sid, cid);
     body.innerHTML = `
       ${ch.objectives?.length ? `<section class="card objectives"><h2>Objectifs</h2><ul class="ticks">${ch.objectives.map((o) => `<li>${mdi(o)}</li>`).join("")}</ul></section>` : ""}
-      <article class="lesson prose">${md(ch.lesson)}</article>
+      <article class="lesson prose">${md(withFigures(ch.lesson, `${s.id}/${ch.id}`))}</article>
       ${ch.keyPoints?.length ? `<section class="card keypoints"><h2>À retenir</h2><ul>${ch.keyPoints.map((k) => `<li>${mdi(k)}</li>`).join("")}</ul></section>` : ""}
       ${ch.pitfalls?.length ? `<section class="card pitfalls"><h2>Pièges fréquents</h2><ul>${ch.pitfalls.map((k) => `<li>${mdi(k)}</li>`).join("")}</ul></section>` : ""}
       ${
@@ -473,6 +477,7 @@ function runQuiz(container, items, { onDone, after = "", review = false } = {}) 
       };
       fb.querySelector("#why").onclick = () => {
         tutorContext = chapterContext(s, ch);
+        tutorThread = { key: `${s.id}/${ch.id}`, title: ch.title };
         askTutor(
           `Je n'ai pas compris cette question du quiz « ${ch.title} ».\n\nQuestion : ${q.q}\n${isInput ? "" : `Propositions : ${q.choices.join(" | ")}\n`}Ma réponse : ${given}\nBonne réponse : ${right}\n\nExplique-moi pas à pas pourquoi c'est la bonne réponse${ok ? "" : " et où est mon erreur"}.`,
         );
@@ -879,12 +884,22 @@ function viewExam(id) {
 
 /* ---------- Tuteur ---------- */
 
+const ICON_EXPAND = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>`;
+
 function viewTutor() {
   setTitle("Tuteur");
   main.classList.add("tutor-page");
+  // Les leçons où une conversation existe déjà : un appui rouvre la leçon et sa discussion.
+  const threads = store.chatKeys().map((k) => {
+    const [sid, cid] = k.split("/");
+    const ch = subjectById[sid]?.chapters.find((c) => c.id === cid);
+    return ch ? `<a class="chip" href="#/cours/${sid}/${cid}">${esc(ch.title)}</a>` : "";
+  }).filter(Boolean);
   main.innerHTML = `<div class="page page-chat">
-    <header class="page-head row-between"><div><h1>Tuteur</h1><p class="lead">Un professeur particulier disponible à toute heure, pour toutes les matières du DAEU B.</p></div>
-      <button class="btn" id="clear-chat">${icons.trash} Nouvelle conversation</button></header>
+    <header class="page-head row-between"><div><h1>Tuteur</h1><p class="lead">Conversation générale. Dans une leçon, le bouton Tuteur ouvre une conversation propre à cette leçon, que tu retrouves en y revenant.</p></div>
+      <div class="row"><button class="btn" id="full-chat">${ICON_EXPAND} <span>Plein écran</span></button>
+      <button class="btn" id="clear-chat">${icons.trash} Nouvelle conversation</button></div></header>
+    ${threads.length ? `<div class="thread-list"><span>Tes conversations par leçon :</span>${threads.join("")}</div>` : ""}
     <div class="chat-mount card"></div></div>`;
   const chat = createChat({
     mount: main.querySelector(".chat-mount"),
@@ -897,22 +912,35 @@ function viewTutor() {
     ],
   });
   main.querySelector("#clear-chat").onclick = () => chat.clear();
+  const page = main.querySelector(".page-chat");
+  const fullBtn = main.querySelector("#full-chat");
+  fullBtn.onclick = () => {
+    const on = page.classList.toggle("is-full");
+    document.body.classList.toggle("chat-full", on);
+    fullBtn.querySelector("span").textContent = on ? "Réduire" : "Plein écran";
+  };
+  cleanup = () => document.body.classList.remove("chat-full");
   chat.focus();
 }
 
 function openTutor() {
   if (location.hash.startsWith("#/tuteur")) return null;
   if (!drawerChat) {
-    drawer.innerHTML = `<header class="drawer-head"><div><strong>Tuteur</strong><small>Il voit le chapitre que tu as ouvert</small></div>
-      <div class="row"><button class="btn icon-btn" id="drawer-clear" aria-label="Nouvelle conversation" title="Nouvelle conversation">${icons.trash}</button>
+    drawer.innerHTML = `<header class="drawer-head"><div><strong>Tuteur</strong><small id="drawer-sub"></small></div>
+      <div class="row"><button class="btn icon-btn" id="drawer-wide" aria-label="Agrandir ou réduire la discussion" title="Plein écran">${ICON_EXPAND}</button>
+      <button class="btn icon-btn" id="drawer-clear" aria-label="Nouvelle conversation" title="Nouvelle conversation">${icons.trash}</button>
       <button class="btn icon-btn" id="drawer-close" aria-label="Fermer">${icons.close}</button></div></header><div class="drawer-body"></div>`;
-    drawerChat = createChat({ mount: drawer.querySelector(".drawer-body"), getContext: () => tutorContext });
+    drawerChat = createChat({ mount: drawer.querySelector(".drawer-body"), storeKey: tutorThread.key, getContext: () => tutorContext });
     drawer.querySelector("#drawer-close").onclick = closeTutor;
     drawer.querySelector("#drawer-clear").onclick = () => drawerChat.clear();
-  } else drawerChat.refresh();
+    drawer.querySelector("#drawer-wide").onclick = () => drawer.classList.toggle("is-wide");
+  } else drawerChat.setKey(tutorThread.key);
+  drawer.querySelector("#drawer-sub").textContent = tutorThread.title ? `Conversation de la leçon : ${tutorThread.title}` : "Conversation générale";
+  clearTimeout(closeTutor.timer);
   drawer.hidden = false;
   backdrop.hidden = false;
-  requestAnimationFrame(() => drawer.classList.add("is-open"));
+  drawer.getBoundingClientRect(); // applique l'état de départ avant de lancer l'animation
+  drawer.classList.add("is-open");
   drawerChat.focus();
   return drawerChat;
 }
@@ -920,7 +948,7 @@ function openTutor() {
 function closeTutor() {
   drawer.classList.remove("is-open");
   backdrop.hidden = true;
-  setTimeout(() => (drawer.hidden = true), 220);
+  closeTutor.timer = setTimeout(() => (drawer.hidden = true), 220);
 }
 
 function askTutor(text) {
@@ -1016,6 +1044,9 @@ function viewSettings() {
           <li>Colle la clé ci-dessous. Si tu perds ton téléphone ou si tu as un doute, supprime la clé dans la console : elle cesse aussitôt de fonctionner.</li>
         </ol>
       </div>
+      <form class="form" id="model-form">
+        <label>Modèle du tuteur<select name="model">${MODELS.map((m) => `<option value="${m.id}"${m.id === ts.model ? " selected" : ""}>${esc(m.name)} (${esc(m.note)})</option>`).join("")}</select></label>
+      </form>
       <form class="form" id="key-form">
         <label>Clé API Anthropic<input name="key" type="password" autocomplete="off" placeholder="${ts.configured ? "Une clé est déjà enregistrée" : "sk-ant-…"}"></label>
         <div class="row"><button class="btn btn-primary">Enregistrer et tester</button>${ts.configured ? `<button class="btn" type="button" id="key-remove">Retirer la clé de cet appareil</button>` : ""}</div>
@@ -1043,6 +1074,11 @@ function viewSettings() {
     applyTheme();
     renderNav("reglages");
     toast("Réglages enregistrés");
+  };
+  main.querySelector("#model-form").onchange = (e) => {
+    setModel(e.target.value);
+    toast("Modèle du tuteur enregistré");
+    viewSettings();
   };
   main.querySelector("#key-form").onsubmit = async (e) => {
     e.preventDefault();

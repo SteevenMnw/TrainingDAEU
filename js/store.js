@@ -125,6 +125,7 @@ export const store = {
   chat(key) {
     return state.chats[key] || [];
   },
+  chatKeys: () => Object.keys(state.chats),
   setChat(key, messages) {
     if (messages.length) state.chats[key] = messages.slice(-60);
     else delete state.chats[key];

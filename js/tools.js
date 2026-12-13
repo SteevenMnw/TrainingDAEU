@@ -3,7 +3,7 @@ import { h, icons } from "./render.js";
 
 /* ---------- Zoom ---------- */
 
-const ZOOMABLE = ".katex-display, .table-wrap, .prose img, .prose svg, .prose .katex";
+const ZOOMABLE = ".fig, .katex-display, .table-wrap, .prose img, .prose .katex";
 
 export function initZoom() {
   document.addEventListener("click", (e) => {
@@ -12,7 +12,7 @@ export function initZoom() {
     if (!target || !target.closest(".prose, .flashcard")) return;
     // Une formule en ligne à l'intérieur d'un tableau : on agrandit le tableau entier.
     // Une formule dans une phrase : on agrandit la phrase entière, plus utile que le symbole seul.
-    openZoom(target.closest(".table-wrap, .katex-display") || (target.matches(".katex") && target.closest("p, li, .choice, h3, h4")) || target);
+    openZoom(target.closest(".fig, .table-wrap, .katex-display") || (target.matches(".katex") && target.closest("p, li, .choice, h3, h4")) || target);
   });
 }
 

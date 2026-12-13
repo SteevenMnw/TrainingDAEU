@@ -1,6 +1,7 @@
 // Rendu Markdown + LaTeX (KaTeX), et petits utilitaires DOM.
 import { marked } from "../vendor/marked/marked.esm.js";
 import katex from "../vendor/katex/katex.mjs";
+import { renderFigure } from "./figures.js";
 
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -37,6 +38,7 @@ export function md(text, { inline = false } = {}) {
   const stash = [];
   const keep = (html) => `\u0000M${stash.push(html) - 1}\u0000`;
   let src = String(text);
+  src = src.replace(/```figure\s+([\w/-]+)\s*```/g, (_, ref) => keep(renderFigure(ref)));
   // Les blocs de code ne doivent pas être interprétés comme des formules.
   src = src.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => keep(inline ? marked.parseInline(m) : marked.parse(m)));
   src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, f) => keep(tex(f.trim(), true)));
@@ -44,7 +46,7 @@ export function md(text, { inline = false } = {}) {
   src = src.replace(/\\\(([\s\S]+?)\\\)/g, (_, f) => keep(tex(f.trim(), false)));
   src = src.replace(/(?<![\\\w$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, (_, f) => keep(tex(f, false)));
   let html = inline ? marked.parseInline(src) : marked.parse(src);
-  html = html.replace(/<p>\s*\u0000M(\d+)\u0000\s*<\/p>/g, (m, i) => (stash[i].includes("katex-display") ? stash[i] : m));
+  html = html.replace(/<p>\s*\u0000M(\d+)\u0000\s*<\/p>/g, (m, i) => (stash[i].includes("katex-display") || stash[i].startsWith("<figure") ? stash[i] : m));
   html = html.replace(/\u0000M(\d+)\u0000/g, (_, i) => stash[i]);
   if (!inline) html = html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
   return html;
