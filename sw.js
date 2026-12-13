@@ -1,6 +1,6 @@
 // Mode hors connexion : sert la copie en cache et la rafraîchit en arrière-plan.
-const CACHE = "cap-daeu-v1";
-const CORE = ["./", "index.html", "styles.css", "js/app.js", "js/chat.js", "js/render.js", "js/store.js", "content/index.js", "vendor/katex/katex.min.css", "vendor/katex/katex.mjs", "vendor/marked/marked.esm.js", "vendor/anthropic/anthropic.js", "favicon.svg", "manifest.webmanifest"];
+const CACHE = "cap-daeu-v2";
+const CORE = ["./", "index.html", "styles.css", "js/app.js", "js/chat.js", "js/render.js", "js/store.js", "js/tools.js", "content/index.js", "vendor/katex/katex.min.css", "vendor/katex/katex.mjs", "vendor/marked/marked.esm.js", "vendor/anthropic/anthropic.js", "favicon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

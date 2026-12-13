@@ -2,6 +2,7 @@
 import { subjects, mockExams, annales, examInfo } from "../content/index.js";
 import { md, mdi, esc, h, toast, icons, fmtDuration, fmtClock } from "./render.js";
 import { store, today } from "./store.js";
+import { initZoom, initSketch } from "./tools.js";
 import { createChat, askClaude, tutorStatus, setApiKey, testApiKey } from "./chat.js";
 
 const main = document.getElementById("main");
@@ -1099,6 +1100,8 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
+initZoom();
+initSketch(document.getElementById("sketch-fab"));
 fab.onclick = openTutor;
 backdrop.onclick = closeTutor;
 document.addEventListener("keydown", (e) => {
