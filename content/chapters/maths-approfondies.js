@@ -1364,7 +1364,7 @@ Beaucoup de phénomènes évoluent à une vitesse proportionnelle à une quantit
 
 ### Exemple résolu : un café qui refroidit
 
-Un café à 80 °C est posé dans une pièce à 20 °C. Sa température $T(t)$, en degrés, après $t$ minutes vérifie $T' = -0{,}1(T - 20)$.
+Un café à 80 °C est posé dans une pièce à 20 °C. Sa température $T(t)$, en degrés Celsius, après $t$ minutes vérifie $T' = -0{,}1(T - 20)$.
 
 **Résolution.** On développe : $T' = -0{,}1T + 2$, donc $a = -0{,}1$ et $b = 2$. La solution constante est $-\dfrac{2}{-0{,}1} = 20$. Les solutions sont $T(t) = Ce^{-0{,}1t} + 20$.
 
@@ -1372,7 +1372,7 @@ La condition $T(0) = 80$ donne $C + 20 = 80$, donc $C = 60$ :
 
 $$T(t) = 60e^{-0{,}1t} + 20$$
 
-**Température après 10 minutes.** $T(10) = 60e^{-1} + 20 \approx 42{,}1$ degrés.
+**Température après 10 minutes.** $T(10) = 60e^{-1} + 20 \approx 42{,}1$ °C.
 
 **Quand le café est-il à 40 °C ?** On résout $60e^{-0{,}1t} + 20 = 40$ :
 
@@ -1485,7 +1485,7 @@ Le café est à 40 °C au bout d'environ 11 minutes.
         explain: String.raw`$t_{1/2} = \dfrac{\ln 2}{\lambda} = \dfrac{\ln 2}{0{,}1} \approx 6{,}93$, soit environ 6,9 ans.`,
       },
       {
-        q: String.raw`La température $T$ d'un objet vérifie $T' = -0{,}2(T - 20)$ et $T(0) = 90$ ($t$ en minutes, $T$ en degrés). Alors $T(t)$ vaut :`,
+        q: String.raw`La température $T$ d'un objet vérifie $T' = -0{,}2(T - 20)$ et $T(0) = 90$ ($t$ en minutes, $T$ en degrés Celsius). Alors $T(t)$ vaut :`,
         choices: [
           String.raw`$90e^{-0{,}2t}$`,
           String.raw`$20 + 90e^{-0{,}2t}$`,

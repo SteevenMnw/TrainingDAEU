@@ -549,7 +549,7 @@ $$c_m = c \times M$$
 
 Dans ces formules, $V$ est le volume **de la solution**, en litres.
 
-Ne confonds pas la concentration en masse avec la masse volumique. Les deux s'expriment en g/L, mais la concentration en masse divise la masse **du soluté** par le volume de solution, alors que la masse volumique divise la masse **de toute la solution** par son volume.
+Ne confonds pas la concentration en masse avec la masse volumique. Les deux peuvent s'exprimer en g/L (la masse volumique se donne aussi en g/mL ou en kg/m³), mais la concentration en masse divise la masse **du soluté** par le volume de solution, alors que la masse volumique divise la masse **de toute la solution** par son volume.
 
 ### Exemple 1 : une solution de chlorure de sodium
 
@@ -2877,7 +2877,7 @@ Données : $M(\mathrm{Zn}) = 65{,}4$ g/mol ; $M(\mathrm{Cu}) = 63{,}5$ g/mol.
 
 - $\Delta t = 1{,}0\ \mathrm{h} = 3600$ s, donc $Q = 0{,}10 \times 3600 = 360$ C.
 - $n(\mathrm{e^-}) = \dfrac{360}{96\,500} = 3{,}7 \times 10^{-3}$ mol.
-- $\mathrm{Zn = Zn^{2+} + 2\,e^-}$ : il faut 2 électrons par atome de zinc, donc $n(\mathrm{Zn}) = \dfrac{n(\mathrm{e^-})}{2} = 1{,}9 \times 10^{-3}$ mol.
+- $\mathrm{Zn = Zn^{2+} + 2\,e^-}$ : il faut 2 électrons par atome de zinc, donc $n(\mathrm{Zn}) = \dfrac{n(\mathrm{e^-})}{2} = 1{,}87 \times 10^{-3}$ mol.
 - $m(\mathrm{Zn}) = 1{,}87 \times 10^{-3} \times 65{,}4 = 0{,}12$ g de zinc consommé.
 - De même $n(\mathrm{Cu}) = \dfrac{n(\mathrm{e^-})}{2}$, donc $m(\mathrm{Cu}) = 1{,}87 \times 10^{-3} \times 63{,}5 = 0{,}12$ g de cuivre déposé.
 

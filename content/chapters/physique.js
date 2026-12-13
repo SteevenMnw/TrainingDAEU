@@ -1363,7 +1363,7 @@ Un oscilloscope ne mesure que des tensions. Pour observer une intensité, on vis
 | Grandeur qui ne peut pas varier brutalement | la tension $u_C$ | l'intensité $i$ |
 | En régime permanent continu | se comporte comme un interrupteur ouvert ($i = 0$) | se comporte comme un conducteur ohmique $r$ |
 
-Les capacités usuelles sont petites : $1\ \mu\text{F} = 10^{-6}\ \text{F}$ et $1\ \text{nF} = 10^{-9}\ \text{F}$.
+Les capacités usuelles sont petites : $1\ \text{µF} = 10^{-6}\ \text{F}$ et $1\ \text{nF} = 10^{-9}\ \text{F}$.
 
 ## 3. Le dipôle RC
 
@@ -1393,7 +1393,7 @@ Le condensateur chargé sous la tension $E$ se décharge dans le conducteur ohmi
 
 Pour déterminer $\tau$ sur une courbe de charge : on lit l'abscisse du point d'ordonnée $0{,}63\,E$, ou on trace la tangente à l'origine, qui coupe l'asymptote $u_C = E$ à la date $t = \tau$.
 
-**Exemple 1.** $R = 10\ \text{k}\Omega$, $C = 100\ \mu\text{F}$, $E = 5{,}0\ \text{V}$.
+**Exemple 1.** $R = 10\ \text{k}\Omega$, $C = 100\ \text{µF}$, $E = 5{,}0\ \text{V}$.
 
 - $\tau = R\,C = 10 \times 10^{3} \times 100 \times 10^{-6} = 1{,}0\ \text{s}$.
 - À $t = \tau$ : $u_C = 0{,}63 \times 5{,}0 = 3{,}2\ \text{V}$.
@@ -1432,7 +1432,7 @@ $$T_0 = 2\pi\sqrt{L\,C} \qquad f_0 = \frac{1}{T_0} = \frac{1}{2\pi\sqrt{L\,C}}$$
 
 Quand l'amortissement est faible, la pseudo-période est pratiquement égale à $T_0$.
 
-**Exemple 3.** $L = 0{,}10\ \text{H}$ et $C = 1{,}0\ \mu\text{F}$.
+**Exemple 3.** $L = 0{,}10\ \text{H}$ et $C = 1{,}0\ \text{µF}$.
 
 $$T_0 = 2\pi\sqrt{0{,}10 \times 1{,}0 \times 10^{-6}} = 2{,}0 \times 10^{-3}\ \text{s} \qquad f_0 = \frac{1}{T_0} = 5{,}0 \times 10^{2}\ \text{Hz}$$
 
@@ -1451,7 +1451,7 @@ La **bande passante** est l'intervalle de fréquences, de largeur $\Delta f$, po
 
 ## 6. Méthode
 
-1. Convertis toutes les grandeurs : $\text{k}\Omega$ en $\Omega$, $\mu\text{F}$ en F, mH en H.
+1. Convertis toutes les grandeurs : $\text{k}\Omega$ en $\Omega$, $\text{µF}$ en F, mH en H.
 2. RC ou RL : calcule $\tau$, puis utilise les repères 63 %, 37 % et $5\tau$ ou la formule exponentielle.
 3. RLC : calcule $T_0$ ou $f_0$ ; à la résonance, $I_{\max} = U/R_{\text{tot}}$.`,
     keyPoints: [
@@ -1541,7 +1541,7 @@ La **bande passante** est l'intervalle de fréquences, de largeur $\Delta f$, po
     exercises: [
       {
         title: "Charge d'un condensateur",
-        statement: String.raw`Un condensateur de capacité $C = 220\ \mu\text{F}$, initialement déchargé, est placé en série avec un conducteur ohmique de résistance $R = 4{,}7\ \text{k}\Omega$ et un générateur de tension constante $E = 6{,}0\ \text{V}$. On ferme l'interrupteur à $t = 0$.
+        statement: String.raw`Un condensateur de capacité $C = 220\ \text{µF}$, initialement déchargé, est placé en série avec un conducteur ohmique de résistance $R = 4{,}7\ \text{k}\Omega$ et un générateur de tension constante $E = 6{,}0\ \text{V}$. On ferme l'interrupteur à $t = 0$.
 
 On rappelle que $u_C(t) = E\left(1 - e^{-t/\tau}\right)$.
 
@@ -1575,7 +1575,7 @@ $$E_C = \frac{1}{2}\,C\,E^2 = 0{,}5 \times 220 \times 10^{-6} \times 6{,}0^2 = 4
       },
       {
         title: "Fréquence propre et résonance d'un circuit RLC",
-        statement: String.raw`Un circuit série comporte une bobine d'inductance $L = 50\ \text{mH}$, un condensateur de capacité $C = 2{,}2\ \mu\text{F}$ et un conducteur ohmique. La résistance totale du circuit est $R_{\text{tot}} = 20\ \Omega$.
+        statement: String.raw`Un circuit série comporte une bobine d'inductance $L = 50\ \text{mH}$, un condensateur de capacité $C = 2{,}2\ \text{µF}$ et un conducteur ohmique. La résistance totale du circuit est $R_{\text{tot}} = 20\ \Omega$.
 
 1. Calcule la période propre $T_0$ et la fréquence propre $f_0$ du circuit.
 2. On charge le condensateur puis on le laisse se décharger dans le circuit. La résistance étant faible, décris l'allure de la tension $u_C$ observée à l'oscilloscope et explique pourquoi l'amplitude diminue.
@@ -2498,7 +2498,7 @@ Si $i_1 > i_{\lim}$, il n'y a plus de rayon réfracté : toute la lumière est r
 
 - $O$ est le **centre optique**, l'**axe optique** est la droite perpendiculaire à la lentille passant par $O$.
 - Le foyer objet $F$ et le foyer image $F'$ sont symétriques par rapport à $O$.
-- La **vergence** est $C = \dfrac{1}{f'}$, en dioptries ($\delta$), avec $f'$ **en mètres**.
+- La **vergence** est $C = \dfrac{1}{f'}$, en dioptries ($\text{δ}$), avec $f'$ **en mètres**.
 
 Les distances sont **algébriques** : on oriente l'axe dans le sens de la lumière (de gauche à droite). Pour un objet réel placé avant la lentille, $\overline{OA}$ est négatif.
 
@@ -2693,7 +2693,7 @@ Le rayon reste dans le verre et repart avec un angle de réflexion de 45° par r
 2. L'objet est placé à 25 cm devant la lentille. Calcule la position de l'image, le grandissement et la taille de l'image. Donne ses caractéristiques.
 3. Décris la construction graphique qui permet de retrouver cette image.
 4. On veut maintenant obtenir une image nette sur un écran placé à 60 cm après la lentille. À quelle distance de la lentille faut-il placer l'objet ? Quelle est alors la taille de l'image ?`,
-        solution: String.raw`**1.** $C = \dfrac{1}{f'} = \dfrac{1}{0{,}10} = 10\ \delta$.
+        solution: String.raw`**1.** $C = \dfrac{1}{f'} = \dfrac{1}{0{,}10} = 10\ \text{δ}$.
 
 **2.** L'objet est réel : $\overline{OA} = -25\ \text{cm}$.
 

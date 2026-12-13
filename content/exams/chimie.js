@@ -304,7 +304,7 @@ $$\mathrm{HCOOH + H_2O \rightleftharpoons HCOO^- + H_3O^+}$$
 
 **2.** $[\mathrm{H_3O^+}] = 10^{-\mathrm{pH}} = 10^{-2{,}9} = 1{,}3 \times 10^{-3}$ mol/L.
 
-$[\mathrm{HO^-}] = \dfrac{K_e}{[\mathrm{H_3O^+}]} = \dfrac{1{,}0 \times 10^{-14}}{1{,}3 \times 10^{-3}} = 7{,}9 \times 10^{-12}$ mol/L.
+$[\mathrm{HO^-}] = \dfrac{K_e}{[\mathrm{H_3O^+}]} = \dfrac{1{,}0 \times 10^{-14}}{1{,}26 \times 10^{-3}} = 7{,}9 \times 10^{-12}$ mol/L.
 
 **3.**
 

@@ -220,7 +220,7 @@ Loi de Lenz : le courant induit s'oppose, par ses effets, à la cause qui lui do
         title: "Exercice 1 · Charge d'un condensateur (circuit RC)",
         points: 5,
         rows: 16,
-        statement: String.raw`Un condensateur de capacité $C = 47\ \mu\text{F}$, initialement déchargé, est branché en série avec un conducteur ohmique de résistance $R = 10\ \text{k}\Omega$ et un générateur idéal de tension $E = 5{,}0\ \text{V}$. À la date $t = 0$, on ferme l'interrupteur. Un oscilloscope à mémoire enregistre la tension $u_C$ aux bornes du condensateur.
+        statement: String.raw`Un condensateur de capacité $C = 47\ \text{µF}$, initialement déchargé, est branché en série avec un conducteur ohmique de résistance $R = 10\ \text{k}\Omega$ et un générateur idéal de tension $E = 5{,}0\ \text{V}$. À la date $t = 0$, on ferme l'interrupteur. Un oscilloscope à mémoire enregistre la tension $u_C$ aux bornes du condensateur.
 
 1. Rappelle la relation entre l'intensité $i$ du courant et la tension $u_C$. En appliquant la loi des mailles, établis l'équation différentielle vérifiée par $u_C$.
 2. Vérifie que $u_C(t) = E\left(1 - e^{-t/\tau}\right)$ est solution de cette équation à condition de poser $\tau = RC$.
@@ -373,7 +373,7 @@ Il faut environ un siècle. C'est cohérent : 10 % est un peu inférieur à $1/8
         title: "Exercice 4 · Image donnée par une lentille convergente",
         points: 5,
         rows: 16,
-        statement: String.raw`On utilise une lentille mince convergente de vergence $C = 8{,}0\ \delta$, de centre optique $O$. Un objet lumineux $AB$ de hauteur $2{,}0\ \text{cm}$ est placé perpendiculairement à l'axe optique, le point $A$ étant sur l'axe. L'axe est orienté dans le sens de propagation de la lumière.
+        statement: String.raw`On utilise une lentille mince convergente de vergence $C = 8{,}0\ \text{δ}$, de centre optique $O$. Un objet lumineux $AB$ de hauteur $2{,}0\ \text{cm}$ est placé perpendiculairement à l'axe optique, le point $A$ étant sur l'axe. L'axe est orienté dans le sens de propagation de la lumière.
 
 Rappels : $\dfrac{1}{\overline{OA'}} - \dfrac{1}{\overline{OA}} = \dfrac{1}{f'}$ et $\gamma = \dfrac{\overline{A'B'}}{\overline{AB}} = \dfrac{\overline{OA'}}{\overline{OA}}$.
 

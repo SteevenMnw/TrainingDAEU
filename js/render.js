@@ -33,6 +33,9 @@ function tex(source, displayMode) {
 }
 
 // Met les formules de côté avant le passage de Markdown, puis les remet rendues.
+const NUM_UNIT =
+  /(\d) (?=(?:°C|%|€|min|kWh|bar|rad|ans?|UI|(?:[µkmcdnpMGh]|da)?(?:mol|Hz|Pa|eV|Bq|Wb|Ω|[mgsLVAWJNFHTCKS])|h|\d{3}(?!\d))(?:[/·²³]|(?![\p{L}\d])))/gu;
+
 export function md(text, { inline = false } = {}) {
   if (!text) return "";
   const stash = [];
@@ -45,6 +48,8 @@ export function md(text, { inline = false } = {}) {
   src = src.replace(/\\\[([\s\S]+?)\\\]/g, (_, f) => keep(tex(f.trim(), true)));
   src = src.replace(/\\\(([\s\S]+?)\\\)/g, (_, f) => keep(tex(f.trim(), false)));
   src = src.replace(/(?<![\\\w$])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, (_, f) => keep(tex(f, false)));
+  // Un nombre et son unité ne doivent jamais être séparés par un retour à la ligne.
+  src = src.replace(NUM_UNIT, "$1 ");
   let html = inline ? marked.parseInline(src) : marked.parse(src);
   html = html.replace(/<p>\s*\u0000M(\d+)\u0000\s*<\/p>/g, (m, i) => (stash[i].includes("katex-display") || stash[i].startsWith("<figure") ? stash[i] : m));
   html = html.replace(/\u0000M(\d+)\u0000/g, (_, i) => stash[i]);
