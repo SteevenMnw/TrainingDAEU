@@ -1,13 +1,23 @@
 // Outils de lecture et de travail : zoom sur les formules et tableaux, brouillon pour écrire au doigt ou au stylet.
-import { h, icons } from "./render.js";
+import { h, icons, toast } from "./render.js";
 
 /* ---------- Zoom ---------- */
 
 const ZOOMABLE = ".fig, .katex-display, .table-wrap, .prose img, .prose .katex";
 
+// Ce qu'on peut poser sur le brouillon d'un appui quand il est ouvert.
+const PINNABLE = ".fig, .table-wrap, .katex-display, p, li, h3, h4, blockquote, pre";
+let activeSketch = null;
+
 export function initZoom() {
   document.addEventListener("click", (e) => {
-    if (e.defaultPrevented || e.target.closest(".zoom, .sketch, button, a, summary, input, textarea, label")) return;
+    if (e.defaultPrevented || e.target.closest(".zoom, .sketch, .drawer, button, a, summary, input, textarea, label, select")) return;
+    if (activeSketch) {
+      // Brouillon ouvert : un appui sur un énoncé, une formule ou un graphique le pose sur la feuille.
+      const block = e.target.closest(PINNABLE);
+      if (block?.closest(".prose")) activeSketch.pin(block);
+      return;
+    }
     const target = e.target.closest(ZOOMABLE);
     if (!target || !target.closest(".prose, .flashcard")) return;
     // Une formule en ligne à l'intérieur d'un tableau : on agrandit le tableau entier.
@@ -134,11 +144,11 @@ function openZoom(source) {
 /* ---------- Brouillon ---------- */
 
 const COLORS = { encre: ["#1c1d22", "#f1f1f4"], bleu: ["#2f5fd0", "#7fa2ff"], rouge: ["#c2413b", "#ff8078"], vert: ["#1f8a5b", "#5ad39a"] };
-const sheets = new Map(); // une feuille de brouillon par page de l'application
+const sheets = new Map(); // une feuille de brouillon par page : { strokes, pins }
 
 export function initSketch(button) {
   let panel = null;
-  let canvas, ctx, strokes, current, tool, color, width, full;
+  let canvas, ctx, sheet, strokes, pins, current, tool, color, width, full;
 
   const pageKey = () => location.hash.replace(/\/(cours|quiz|cartes|exercices|sources)$/, "") || "#/";
   const dark = () => document.documentElement.dataset.theme === "dark";
@@ -169,8 +179,13 @@ export function initSketch(button) {
   function redraw() {
     const ratio = window.devicePixelRatio || 1;
     const { width: w, height: hh } = canvas.getBoundingClientRect();
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(hh * ratio);
+    if (!w || !hh) return;
+    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(hh * ratio)) {
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(hh * ratio);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     strokes.forEach(drawStroke);
   }
@@ -192,9 +207,30 @@ export function initSketch(button) {
     requestAnimationFrame(redraw);
   }
 
+  function loadSheet() {
+    sheet = sheets.get(pageKey()) || { strokes: [], pins: [] };
+    sheets.set(pageKey(), sheet);
+    strokes = sheet.strokes;
+  }
+  function renderPins() {
+    pins.innerHTML = sheet.pins.join("");
+    panel.querySelector("[data-act=unpin]").hidden = !sheet.pins.length;
+  }
+  // Pose une copie de l'élément touché sur la feuille, sous l'encre.
+  function pin(el) {
+    const copy = el.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    copy.querySelectorAll("figcaption, .anchor").forEach((n) => n.remove());
+    const tag = /^(LI|P|H3|H4)$/.test(copy.tagName) ? "div" : null;
+    sheet.pins.push(`<div class="pin prose">${tag ? `<div>${copy.innerHTML}</div>` : copy.outerHTML}</div>`);
+    if (sheet.pins.length > 6) sheet.pins.shift();
+    renderPins();
+    toast("Posé sur le brouillon");
+  }
+
   function open() {
-    strokes = sheets.get(pageKey()) || [];
-    sheets.set(pageKey(), strokes);
+    loadSheet();
     panel = h(`<section class="sketch" aria-label="Brouillon">
       <div class="sketch-bar">
         <strong>Brouillon</strong>
@@ -204,19 +240,26 @@ export function initSketch(button) {
           <button type="button" data-act="thick" aria-label="Épaisseur du trait" title="Épaisseur"><i class="dot-size"></i></button>
         </span>
         <span class="sketch-actions">
+          <button type="button" data-act="unpin" hidden>Retirer</button>
           <button type="button" data-act="undo">Annuler</button>
           <button type="button" data-act="clear">Effacer</button>
           <button type="button" data-act="size">Plein écran</button>
           <button type="button" data-act="close" aria-label="Fermer le brouillon">${icons.close}</button>
         </span>
       </div>
-      <canvas class="sketch-canvas"></canvas>
+      <div class="sketch-sheet"><div class="sketch-pins"></div><canvas class="sketch-canvas"></canvas></div>
     </section>`);
     document.body.append(panel);
     document.body.classList.add("has-sketch");
     button.classList.add("is-on");
     canvas = panel.querySelector("canvas");
+    pins = panel.querySelector(".sketch-pins");
     ctx = canvas.getContext("2d");
+    activeSketch = { pin };
+    renderPins();
+    // Sur iPhone, empêche Safari de prendre la main (défilement, sélection) quand le doigt est sur la feuille.
+    for (const type of ["touchstart", "touchmove", "touchend"]) canvas.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     width = 2.6;
     setColor("encre");
     setFull(false);
@@ -256,10 +299,15 @@ export function initSketch(button) {
         strokes.pop();
         redraw();
       } else if (b.dataset.act === "clear") {
-        if (strokes.length && confirm("Effacer tout le brouillon de cette page ?")) {
+        if ((strokes.length || sheet.pins.length) && confirm("Effacer tout le brouillon de cette page ?")) {
           strokes.length = 0;
+          sheet.pins.length = 0;
+          renderPins();
           redraw();
         }
+      } else if (b.dataset.act === "unpin") {
+        sheet.pins.pop();
+        renderPins();
       } else if (b.dataset.act === "thick") {
         width = width < 3 ? 4.5 : width < 5 ? 7 : 2.6;
         b.querySelector("i").style.setProperty("--d", `${Math.round(width * 2)}px`);
@@ -267,21 +315,28 @@ export function initSketch(button) {
       else if (b.dataset.act === "close") close();
     });
     window.addEventListener("resize", redraw);
+    window.visualViewport?.addEventListener("resize", redraw);
     window.addEventListener("hashchange", onRoute);
     requestAnimationFrame(redraw);
+    if (!open.hinted) toast("Touche un énoncé, une formule ou un graphique pour le poser sur le brouillon");
+    open.hinted = true;
   }
 
   // En changeant de page, on passe à la feuille de la nouvelle page.
   function onRoute() {
-    strokes = sheets.get(pageKey()) || [];
-    sheets.set(pageKey(), strokes);
+    current = null;
+    loadSheet();
+    renderPins();
     if (full) setFull(false);
     redraw();
   }
 
   function close() {
     window.removeEventListener("resize", redraw);
+    window.visualViewport?.removeEventListener("resize", redraw);
     window.removeEventListener("hashchange", onRoute);
+    activeSketch = null;
+    current = null;
     panel.remove();
     panel = null;
     document.body.classList.remove("has-sketch", "no-scroll");

@@ -1047,6 +1047,7 @@ function viewSettings() {
       <form class="form" id="model-form">
         <label>Modèle du tuteur<select name="model">${MODELS.map((m) => `<option value="${m.id}"${m.id === ts.model ? " selected" : ""}>${esc(m.name)} (${esc(m.note)})</option>`).join("")}</select></label>
       </form>
+      <p class="meta">Haiku coûte environ 20 fois moins que Sonnet et suffit pour les questions simples. Sonnet explique mieux et coûte deux fois moins qu'Opus. Opus est à réserver aux questions vraiment difficiles.</p>
       <form class="form" id="key-form">
         <label>Clé API Anthropic<input name="key" type="password" autocomplete="off" placeholder="${ts.configured ? "Une clé est déjà enregistrée" : "sk-ant-…"}"></label>
         <div class="row"><button class="btn btn-primary">Enregistrer et tester</button>${ts.configured ? `<button class="btn" type="button" id="key-remove">Retirer la clé de cet appareil</button>` : ""}</div>

@@ -10,9 +10,9 @@ const KEY_STORAGE = "daeu-b-api-key";
 const MODEL_STORAGE = "daeu-b-model";
 // Du moins cher au plus cher. Sonnet est le réglage par défaut : bon professeur, coût modéré.
 export const MODELS = [
-  { id: "claude-haiku-5-5", name: "Haiku 5.5", note: "le moins cher (environ 20 fois moins que Sonnet), suffisant pour les questions simples" },
-  { id: "claude-sonnet-5-5", name: "Sonnet 5.5", note: "recommandé, explications solides, deux fois moins cher qu'Opus" },
-  { id: "claude-opus-5-5", name: "Opus 5.5", note: "le plus fort et le plus cher, pour les questions vraiment difficiles" },
+  { id: "claude-haiku-5-5", name: "Haiku 5.5", note: "le moins cher" },
+  { id: "claude-sonnet-5-5", name: "Sonnet 5.5", note: "recommandé" },
+  { id: "claude-opus-5-5", name: "Opus 5.5", note: "le plus cher" },
 ];
 const DEFAULT_MODEL = "claude-sonnet-5-5";
 
